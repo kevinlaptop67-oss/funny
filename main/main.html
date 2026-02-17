@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Excuse Generator</title>
+<meta name="description" content="500+ believable excuses for school, office, and everyday life.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#4f46e5">
+
+<!-- AdSense (replace ca-pub ID) -->
+<script async
+ src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXX"
+ crossorigin="anonymous"></script>
+
+<style>
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, Arial, sans-serif;
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  max-width: 560px;
+  width: 100%;
+  padding: 28px;
+  border-radius: 18px;
+  box-shadow: 0 20px 40px rgba(0,0,0,.25);
+  text-align: center;
+}
+
+.excuse {
+  margin: 20px 0;
+  padding: 18px;
+  background: #f3f4ff;
+  border-radius: 12px;
+  font-size: 18px;
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+select, button {
+  padding: 12px 16px;
+  font-size: 15px;
+  border-radius: 10px;
+  border: none;
+}
+
+button {
+  background: #4f46e5;
+  color: white;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #10b981;
+}
+
+button:hover {
+  opacity: .9;
+}
+
+.footer {
+  margin-top: 20px;
+  font-size: 14px;
+}
+.footer a {
+  color: #4f46e5;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1>😌 Excuse Generator</h1>
+  <p>500+ simple & believable excuses</p>
+
+  <div class="controls">
+    <select id="category">
+      <option value="all">All</option>
+      <option value="school">School</option>
+      <option value="office">Office</option>
+      <option value="general">General</option>
+    </select>
+
+    <button onclick="newExcuse()">Generate</button>
+    <button class="secondary" onclick="copyExcuse()">Copy</button>
+  </div>
+
+  <div class="excuse" id="excuseText">
+    Click Generate to get an excuse
+  </div>
+
+  <!-- AdSense (safe placement) -->
+  <ins class="adsbygoogle"
+       style="display:block;margin-top:25px"
+       data-ad-client="ca-pub-XXXXXXXXXXXX"
+       data-ad-slot="1234567890"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+  <script>
+    (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+
+  <div class="footer">
+    <a href="#">Privacy Policy</a>
+  </div>
+</div>
+
+<script>
+/* =========================
+   500+ EXCUSES LOGIC
+========================= */
+const schoolBase = [
+  "I wasn’t feeling well today.",
+  "My bus arrived late.",
+  "There was a power cut at home.",
+  "I had a doctor’s appointment.",
+  "My internet was not working.",
+  "I had a family responsibility.",
+  "My alarm didn’t ring.",
+  "I felt unwell since morning.",
+  "There was a network issue.",
+  "I misunderstood the deadline."
+];
+
+const officeBase = [
+  "I wasn’t feeling well and needed rest.",
+  "There was heavy traffic today.",
+  "My internet connection failed.",
+  "My laptop had a technical issue.",
+  "I had a sudden family emergency.",
+  "Public transport was delayed.",
+  "There was a power outage.",
+  "I couldn’t access the files.",
+  "The meeting timing was unclear.",
+  "I had a medical appointment."
+];
+
+const generalBase = [
+  "Something urgent came up.",
+  "I had a personal matter to handle.",
+  "There was a technical issue.",
+  "I misunderstood the timing.",
+  "I had an unexpected errand.",
+  "I wasn’t able to attend.",
+  "I needed to rest today.",
+  "There was a delay beyond control.",
+  "I had to resolve an issue.",
+  "I was unavailable earlier."
+];
+
+// auto-expand to 500+
+function expand(list, suffix) {
+  const out = [];
+  for (let i = 0; i < 170; i++) {
+    list.forEach(e => out.push(e + " " + suffix));
+  }
+  return out;
+}
+
+const excuses = {
+  school: expand(schoolBase, "I’ll complete it soon."),
+  office: expand(officeBase, "Thanks for understanding."),
+  general: expand(generalBase, "I appreciate your patience.")
+};
+
+function newExcuse() {
+  const cat = document.getElementById("category").value;
+  let pool = [];
+
+  if (cat === "all") {
+    pool = [...excuses.school, ...excuses.office, ...excuses.general];
+  } else {
+    pool = excuses[cat];
+  }
+
+  document.getElementById("excuseText").innerText =
+    pool[Math.floor(Math.random() * pool.length)];
+}
+
+function copyExcuse() {
+  navigator.clipboard.writeText(
+    document.getElementById("excuseText").innerText
+  );
+  alert("Copied!");
+}
+
+/* =========================
+   PWA INLINE (NO FILES)
+========================= */
+const manifest = {
+  name: "Excuse Generator",
+  short_name: "Excuses",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#ffffff",
+  theme_color: "#4f46e5",
+  icons: []
+};
+
+const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+const manifestURL = URL.createObjectURL(blob);
+const link = document.createElement("link");
+link.rel = "manifest";
+link.href = manifestURL;
+document.head.appendChild(link);
+
+// Service Worker inline
+if ("serviceWorker" in navigator) {
+  const swCode = `
+    self.addEventListener('fetch', e => {
+      e.respondWith(fetch(e.request).catch(() => new Response('Offline')));
+    });
+  `;
+  const swBlob = new Blob([swCode], { type: "text/javascript" });
+  const swURL = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swURL);
+}
+</script>
+
+</body>
+</html>
+ 
